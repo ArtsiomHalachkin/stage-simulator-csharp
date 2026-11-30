@@ -12,15 +12,6 @@ and safe floating-point comparison.**
 - Calculations: distance to target, estimated travel time, "at target" check with a 1 nm tolerance.
 - Stage limits validation and error reporting.
 
-## Architecture
-
-```
-StageSimulator.App (WPF, View)
-   └── binds to ──► MainViewModel (Core)
-                       └── depends on ──► IStage (interface)
-                                             └── SimulatedStage (or real hardware driver)
-```
-
 | Project | Contents |
 | --- | --- |
 | `StageSimulator.Core` | Models, calculations, `IStage` + `SimulatedStage`, `MainViewModel`. No WPF dependency. |

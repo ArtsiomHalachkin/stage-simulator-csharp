@@ -1,0 +1,83 @@
+<Window x:Class="StageSimulator.App.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Stage Simulator" Width="460" SizeToContent="Height"
+        ResizeMode="NoResize" WindowStartupLocation="CenterScreen">
+
+    <StackPanel Margin="16">
+
+        <TextBlock Text="Target position (µm)" FontWeight="SemiBold" Margin="0,0,0,6" />
+        <Grid Margin="0,0,0,12">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <TextBlock Grid.Column="0" Text="X" VerticalAlignment="Center" Margin="0,0,6,0" />
+            <TextBox Grid.Column="1" Text="{Binding TargetX, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,12,0" />
+            <TextBlock Grid.Column="2" Text="Y" VerticalAlignment="Center" Margin="0,0,6,0" />
+            <TextBox Grid.Column="3" Text="{Binding TargetY, UpdateSourceTrigger=PropertyChanged}" />
+        </Grid>
+
+        <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+            <Button Content="Move" Width="90" Margin="0,0,8,0" Command="{Binding MoveCommand}" />
+            <Button Content="Stop" Width="90" Command="{Binding MoveCancelCommand}" />
+        </StackPanel>
+
+        <TextBlock Text="Stage map (±25 mm)" FontWeight="SemiBold" Margin="0,0,0,6" />
+        <Border BorderBrush="Gray" BorderThickness="1" Width="300" Height="300" Margin="0,0,0,4" HorizontalAlignment="Left">
+            <Viewbox Stretch="Uniform">
+                <Canvas Width="50000" Height="50000" Background="WhiteSmoke" ClipToBounds="True">
+                    <Canvas>
+                        <Canvas.RenderTransform>
+                            <TransformGroup>
+                                <ScaleTransform ScaleY="-1" />
+                                <TranslateTransform X="25000" Y="25000" />
+                            </TransformGroup>
+                        </Canvas.RenderTransform>
+
+                        <Line X1="-25000" Y1="0" X2="25000" Y2="0" Stroke="LightGray" StrokeThickness="150" />
+                        <Line X1="0" Y1="-25000" X2="0" Y2="25000" Stroke="LightGray" StrokeThickness="150" />
+
+                        <Line X1="{Binding CurrentX}" Y1="{Binding CurrentY}"
+                              X2="{Binding TargetX}" Y2="{Binding TargetY}"
+                              Stroke="SteelBlue" StrokeThickness="150" StrokeDashArray="4 3" />
+
+                        <Ellipse Width="2400" Height="2400" Stroke="Firebrick" StrokeThickness="300"
+                                 Canvas.Left="{Binding TargetX}" Canvas.Top="{Binding TargetY}">
+                            <Ellipse.RenderTransform>
+                                <TranslateTransform X="-1200" Y="-1200" />
+                            </Ellipse.RenderTransform>
+                        </Ellipse>
+
+                        <Ellipse Width="1600" Height="1600" Fill="SteelBlue"
+                                 Canvas.Left="{Binding CurrentX}" Canvas.Top="{Binding CurrentY}">
+                            <Ellipse.RenderTransform>
+                                <TranslateTransform X="-800" Y="-800" />
+                            </Ellipse.RenderTransform>
+                        </Ellipse>
+                    </Canvas>
+                </Canvas>
+            </Viewbox>
+        </Border>
+        <TextBlock Margin="0,0,0,12" Foreground="Gray">
+            <Run Text="●" Foreground="SteelBlue" /> <Run Text="current position   " />
+            <Run Text="○" Foreground="Firebrick" /> <Run Text="target" />
+        </TextBlock>
+
+        <TextBlock Text="Current position" FontWeight="SemiBold" Margin="0,0,0,6" />
+        <TextBlock Margin="0,0,0,12">
+            <Run Text="X:" /> <Run Text="{Binding CurrentX, Mode=OneWay, StringFormat={}{0:F2} µm}" />
+            <Run Text="   Y:" /> <Run Text="{Binding CurrentY, Mode=OneWay, StringFormat={}{0:F2} µm}" />
+        </TextBlock>
+
+        <TextBlock Text="Calculations" FontWeight="SemiBold" Margin="0,0,0,6" />
+        <TextBlock Text="{Binding DistanceToTarget, StringFormat=Distance to target: {0:F2} µm}" />
+        <TextBlock Text="{Binding EstimatedSeconds, StringFormat=Estimated travel time: {0:F2} s}" />
+        <TextBlock Text="{Binding IsAtTarget, StringFormat=At target (within 1 nm): {0}}" Margin="0,0,0,12" />
+
+        <TextBlock Text="{Binding Status, StringFormat=Status: {0}}" FontWeight="SemiBold" />
+        <TextBlock Text="{Binding ErrorMessage}" Foreground="Firebrick" TextWrapping="Wrap" />
+    </StackPanel>
+</Window>
